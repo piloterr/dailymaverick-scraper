@@ -15,7 +15,7 @@ import (
 
 func main() {
 	params := url.Values{}
-	params.Set("query", "https://www.dailymaverick.co.za/article/2026-12-05-geordin-hill-lewis-holds-the-key-to-south-africas-data-centre-future/")
+	params.Set("query", "https://www.dailymaverick.co.za/article/2026-12-28-us-hit-military-targets-in-cuba-says-trump/")
 
 	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/dailymaverick/article?"+params.Encode(), nil)
 	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))

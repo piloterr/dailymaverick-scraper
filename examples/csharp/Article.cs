@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://www.dailymaverick.co.za/article/2026-12-05-geordin-hill-lewis-holds-the-key-to-south-africas-data-centre-future/");
+    "query=" + Uri.EscapeDataString("https://www.dailymaverick.co.za/article/2026-12-28-us-hit-military-targets-in-cuba-says-trump/");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/dailymaverick/article?" + query);
 var body = await response.Content.ReadAsStringAsync();

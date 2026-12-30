@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php article.php
 
 $params = http_build_query([
-    'query' => 'https://www.dailymaverick.co.za/article/2026-12-05-geordin-hill-lewis-holds-the-key-to-south-africas-data-centre-future/',
+    'query' => 'https://www.dailymaverick.co.za/article/2026-12-28-us-hit-military-targets-in-cuba-says-trump/',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/dailymaverick/article?' . $params);

@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Daily Maverick Scraper API by Piloterr – scrape Daily Maverick data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=dailymaverick-scraper"><img src="images/banner.png" alt="Daily Maverick Scraper API by Piloterr – scrape Daily Maverick data as JSON" width="100%"></a>
 </p>
 
 # Daily Maverick Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=dailymaverick-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Daily Maverick Scraper API** lets you extract public data from Daily Maverick as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Daily Maverick Article API** — Read one Daily Maverick story: headline, byline, timestamps, and paragraphs.
-- **Daily Maverick Search API** — List Daily Maverick stories from the front page, a section URL, or a keyword.
+- **Daily Maverick Article API** — Reads a Daily Maverick article from its URL and returns headline, authors, dates, section, image and text, to archive South African news.
+- **Daily Maverick Search API** — Lists Daily Maverick stories from the front page, a site URL or a headline keyword, with title and link, to monitor South African news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Daily Maverick Article API](#daily-maverick-article-api) | `/v2/dailymaverick/article` | 100 | Read one Daily Maverick story |
-| [Daily Maverick Search API](#daily-maverick-search-api) | `/v2/dailymaverick/search` | 100 | List Daily Maverick stories from the front page, a section URL, or a keyword. |
+| [Daily Maverick Article API](#daily-maverick-article-api) | `/v2/dailymaverick/article` | 100 | Reads a Daily Maverick article from its URL and returns headline, authors, dates, section, image and text, to archive South African news. |
+| [Daily Maverick Search API](#daily-maverick-search-api) | `/v2/dailymaverick/search` | 100 | Lists Daily Maverick stories from the front page, a site URL or a headline keyword, with title and link, to monitor South African news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=dailymaverick-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Daily Maverick Article API
 
-Read one Daily Maverick story: headline, byline, timestamps, and paragraphs.
+Reads a Daily Maverick article from its URL and returns headline, authors, dates, section, image and text, to archive South African news.
 
 `GET | POST https://api.piloterr.com/v2/dailymaverick/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Daily Maverick story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Daily Maverick article URL from search. |
+| `query` | string | ✅ | Full URL of a Daily Maverick article, or its path starting with a slash. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/dailymaverick/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.dailymaverick.co.za/article/2026-12-05-geordin-hill-lewis-holds-the-key-to-south-africas-data-centre-future/",
+        "query": "https://www.dailymaverick.co.za/article/2026-12-28-us-hit-military-targets-in-cuba-says-trump/",
     },
     timeout=120,
 )
@@ -84,16 +84,17 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 type DailyMaverickArticle = {
   url?: string;
   title?: string;
+  description?: string;
   authors?: string[];
+  published_at?: string;
+  updated_at?: string;
   section?: string;
   image_url?: string;
   paragraphs?: string[];
-  description?: string;
-  published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.dailymaverick.co.za/article/2026-12-05-geordin-hill-lewis-holds-the-key-to-south-africas-data-centre-future/",
+  "query": "https://www.dailymaverick.co.za/article/2026-12-28-us-hit-military-targets-in-cuba-says-trump/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/dailymaverick/article?${params}`, {
@@ -114,7 +115,7 @@ POST https://api.piloterr.com/v2/dailymaverick/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.dailymaverick.co.za/article/2026-12-05-geordin-hill-lewis-holds-the-key-to-south-africas-data-centre-future/"}
+{"query": "https://www.dailymaverick.co.za/article/2026-12-28-us-hit-military-targets-in-cuba-says-trump/"}
 ```
 </details>
 
@@ -123,39 +124,26 @@ Content-Type: application/json
 Example response from the API reference, abridged — real values depend on the page you scrape.
 
 ```json
-{
-  "url": "https://www.dailymaverick.co.za/article/2026-12-05-geordin-hill-lewis-holds-the-key-to-south-africas-data-centre-future/",
-  "title": "Geordin Hill-Lewis holds the key to South Africa’s data centre future",
-  "authors": [
-    "example"
-  ],
-  "section": "Maverick News",
-  "image_url": "https://cdn.dailymaverick.co.za/i/ptUrBllJjJk6Vmht-Ocmyg3nBqE=/800x0/smart/filters:strip_exif()/file/attachments/3001/01Lewisdata_210444.jpg",
-  "paragraphs": [
-    "In a strange turn of events, South Africa has gone from persistent and embarrassing load shedding to a relative abundance of electricity,…",
-    "President Cyril Ramaphosa returned to the Union Buildings in Pretoria from his visit to Silicon Valley in California declaring South Afri…"
-  ],
-  "description": "In a strange turn of events, South Africa has gone from persistent and embarrassing load shedding to a relative abundance of electricity,…",
-  "published_at": "2026-12-05T07:19:19.000Z"
-}
+"{\"url\":\"https://www.dailymaverick.co.za/article/2026-12-28-eastern-cape-beaches-blue-flag-status-offers-hope-amid-pollution-concerns/\",\"t…"
 ```
 
 ### Response fields
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | Public address of the article. |
+| `title` | string | Headline of the article. |
+| `description` | string | Standfirst summarising the article. |
+| `authors` | string[] | Credited authors or agencies, for example Reuters. |
+| `published_at` | string | Publication time, ISO 8601, as reported by the site. |
+| `updated_at` | string | Last update time, ISO 8601, as reported by the site. |
+| `section` | string | Section the article is filed under. |
+| `image_url` | string | Address of the lead image. |
+| `paragraphs` | string[] | Body text of the page, one string per paragraph. |
 
 ## Daily Maverick Search API
 
-List Daily Maverick stories from the front page, a section URL, or a keyword.
+Lists Daily Maverick stories from the front page, a site URL or a headline keyword, with title and link, to monitor South African news.
 
 `GET | POST https://api.piloterr.com/v2/dailymaverick/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -163,8 +151,8 @@ List Daily Maverick stories from the front page, a section URL, or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Daily Maverick URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Keyword matched against headlines, or a URL on dailymaverick.co.za to list its stories. Empty reads the front page. |
+| `page` | number | — | Page of the collected stories, 20 per page, starting at 1. |
 
 ### Python example
 
@@ -177,7 +165,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/dailymaverick/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.dailymaverick.co.za",
+        "query": "winner",
     },
     timeout=120,
 )
@@ -191,22 +179,12 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 
 ```typescript
 type DailyMaverickSearch = {
-  results?: {
-    url?: string;
-    title?: string;
-    image_url?: string;
-  }[];
-  pagination?: {
-    next?: unknown;
-    page?: number;
-    per_page?: number;
-    total_pages?: number;
-    total_results?: number;
-  };
+  results?: Record<string, unknown>[];
+  pagination?: Record<string, unknown>;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.dailymaverick.co.za",
+  "query": "winner",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/dailymaverick/search?${params}`, {
@@ -227,7 +205,7 @@ POST https://api.piloterr.com/v2/dailymaverick/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.dailymaverick.co.za"}
+{"query": "winner"}
 ```
 </details>
 
@@ -236,38 +214,15 @@ Content-Type: application/json
 Example response from the API reference, abridged — real values depend on the page you scrape.
 
 ```json
-{
-  "results": [
-    {
-      "url": "https://www.dailymaverick.co.za/article/2026-12-05-geordin-hill-lewis-holds-the-key-to-south-africas-data-centre-future/",
-      "title": "Geordin Hill-Lewis holds the key to South Africa’s data centre future",
-      "image_url": "https://cdn.dailymaverick.co.za/i/ptUrBllJjJk6Vmht-Ocmyg3nBqE=/800x0/smart/filters:strip_exif()/file/attachments/3001/01Lewisdata_210444.jpg"
-    }
-  ],
-  "pagination": {
-    "next": null,
-    "page": 1,
-    "per_page": 20,
-    "total_pages": 2,
-    "total_results": 40
-  }
-}
+"{\"results\":[{\"title\":\"Person of the Year Winner: Lieutenant-General Nhlanhla Mkhwanazi\",\"url\":\"https://www.dailymaverick.co.za/article/20…"
 ```
 
 ### Response fields
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
-| `results[].url` | string |  |
-| `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
-| `pagination.next` | null |  |
-| `pagination.page` | integer |  |
-| `pagination.per_page` | integer |  |
-| `pagination.total_pages` | integer |  |
-| `pagination.total_results` | integer |  |
+| `results` | object[] | Stories found: title and url, plus image_url when the listing shows an image inside the link. |
+| `pagination` | object | page, per_page (stories in this response), total_results and total_pages of the collected stories, and next, which is null here. |
 
 ## Code examples in other languages
 
@@ -296,7 +251,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Daily Maverick plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Daily Maverick plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=dailymaverick-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -312,11 +267,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/dailymaverick/article` **100**, `/v2/dailymaverick/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/dailymaverick/article` **100**, `/v2/dailymaverick/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=dailymaverick-scraper) for plans.
 
 ### What data does the Daily Maverick API return?
 
-Each endpoint returns structured JSON: **Daily Maverick Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Daily Maverick Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **Daily Maverick Article** — `url`, `title`, `description`, `authors`, `published_at`, `updated_at`; **Daily Maverick Search** — `results`, `pagination`.
 
 ### How do I paginate Daily Maverick results?
 
@@ -355,20 +310,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=dailymaverick-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=dailymaverick-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=dailymaverick-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=dailymaverick-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Daily Maverick is a trademark of its respective owner. This repository is not affiliated with or endorsed by Daily Maverick. Examples are released under the MIT license.</sub>
